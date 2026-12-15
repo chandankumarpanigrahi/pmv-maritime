@@ -22,6 +22,7 @@ import {
 
 import { PRESET_ICONS, renderIconById } from "@/lib/maritimeIcons";
 import { hasPermission } from "@/lib/permissions";
+import DuplicateNameModal from "@/components/admin/DuplicateNameModal";
 import defaultProjectImage from "../../../../../public/assets/images/about-image-1.jpg";
 
 const EMPTY_HIGHLIGHTS = [
@@ -62,6 +63,7 @@ export default function CreateProjectPage() {
   const [highlights, setHighlights] = useState(EMPTY_HIGHLIGHTS);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFetchingEdit, setIsFetchingEdit] = useState(false);
+  const [duplicateWarning, setDuplicateWarning] = useState(null);
   const [imageModalOpen, setImageModalOpen] = useState(false);
 
   // Image section: "upload" | "url"
@@ -220,8 +222,71 @@ export default function CreateProjectPage() {
   );
 
   // ── Submit: POST (create) or PUT (edit) ──────────────────────────────────
+  const submitProject = async (confirmDuplicate = false) => {
+    const deliverables = deliverablesText
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    setIsSubmitting(true);
+
+    const payload = {
+      title: title.trim(),
+      category,
+      imageUrl: imageUrl.trim(),
+      shortDesc,
+      longDesc,
+      highlights,
+      deliverables,
+      valueDelivered: valueDelivered.trim(),
+      confirmDuplicate,
+    };
+
+    try {
+      const res = editId
+        ? await fetch("/api/projects", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: editId, ...payload }),
+          })
+        : await fetch("/api/projects", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+      const data = await res.json();
+
+      if (res.status === 409 && data?.duplicate) {
+        setDuplicateWarning({
+          enteredName: title.trim(),
+          existing: data.existing || null,
+          duplicateCount: data.count || 1,
+        });
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to save project.");
+      }
+
+      setDuplicateWarning(null);
+      toast.success(
+        editId ? "Project updated successfully!" : "New project created and published!"
+      );
+
+      setTimeout(() => {
+        router.push("/admin/projects");
+      }, 600);
+    } catch (err) {
+      toast.error(err.message || "Failed to save project.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    if (e?.preventDefault) e.preventDefault();
 
     if (!title.trim()) {
       toast.error("Please enter a Project Title.");
@@ -274,52 +339,7 @@ export default function CreateProjectPage() {
       return;
     }
 
-    setIsSubmitting(true);
-
-    const payload = {
-      title: title.trim(),
-      category,
-      imageUrl: imageUrl.trim(),
-      shortDesc,
-      longDesc,
-      highlights,
-      deliverables,
-      valueDelivered: valueDelivered.trim(),
-    };
-
-    try {
-      let res;
-      if (editId) {
-        res = await fetch("/api/projects", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: editId, ...payload }),
-        });
-      } else {
-        res = await fetch("/api/projects", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-      }
-
-      if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.error || "Failed to save project.");
-      }
-
-      toast.success(
-        editId ? "Project updated successfully!" : "New project created and published!"
-      );
-
-      setTimeout(() => {
-        router.push("/admin/projects");
-      }, 600);
-    } catch (err) {
-      toast.error(err.message || "Failed to save project.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    await submitProject(false);
   };
 
   if (!isAllowed) {
@@ -940,6 +960,19 @@ export default function CreateProjectPage() {
           </div>
         </div>
       )}
+
+      {/* Duplicate Title Warning Modal */}
+      <DuplicateNameModal
+        isOpen={Boolean(duplicateWarning)}
+        entityLabel="Project"
+        enteredName={duplicateWarning?.enteredName || ""}
+        existing={duplicateWarning?.existing || null}
+        duplicateCount={duplicateWarning?.duplicateCount || 1}
+        isEdit={Boolean(editId)}
+        isSubmitting={isSubmitting}
+        onCancel={() => setDuplicateWarning(null)}
+        onConfirm={() => submitProject(true)}
+      />
     </div>
   );
 }

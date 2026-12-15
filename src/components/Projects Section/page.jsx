@@ -12,6 +12,7 @@ import { LuShip, LuGlobe, LuUsers, LuAward } from "react-icons/lu";
 
 import bannerBg from "../../../public/assets/images/map-bg.png";
 import defaultImage from "../../../public/assets/images/about-image-1.jpg";
+import { buildSlugWithId } from "@/lib/utils";
 
 export default function ProjectsSection() {
   const [projects, setProjects] = useState([]);
@@ -198,7 +199,7 @@ export default function ProjectsSection() {
               ))
               : filteredProjects.map((project, idx) => {
                 const projectTitle = project.title || project.name || "Untitled Project";
-                const projectSlug = project.slug || projectTitle.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
+                const projectSlug = project.slug || buildSlugWithId(projectTitle, project._id || project.id, "project");
                 const imgSrc = project.imageUrl || defaultImage;
 
                 return (

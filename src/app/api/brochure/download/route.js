@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import clientPromise from "@/lib/mongodb";
 import { getDirectDownloadUrl } from "@/lib/utils";
+import { findDocumentBySlugOrId } from "@/lib/content";
 import fs from "fs";
 import path from "path";
 
@@ -19,7 +20,7 @@ export async function GET(request) {
       try {
         const client = await clientPromise;
         const db = client.db("pmv_maritime");
-        const service = await db.collection("services").findOne({ slug });
+        const service = await findDocumentBySlugOrId(db, "services", slug, { requireActive: false });
         if (service) {
           serviceName = service.name || serviceName;
           if (!brochureUrl && service.brochureUrl) {

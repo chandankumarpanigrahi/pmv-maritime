@@ -23,6 +23,7 @@ import {
   DEFAULT_SERVICE_STANDARDS,
 } from "@/lib/maritimeIcons";
 import { hasPermission } from "@/lib/permissions";
+import DuplicateNameModal from "@/components/admin/DuplicateNameModal";
 
 const DEFAULT_HIGHLIGHTS = [
   {
@@ -65,6 +66,7 @@ export default function CreateServicePage() {
   const [serviceStandards, setServiceStandards] = useState(DEFAULT_SERVICE_STANDARDS);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFetchingEdit, setIsFetchingEdit] = useState(false);
+  const [duplicateWarning, setDuplicateWarning] = useState(null);
 
   // Master Categories State
   const [masterCategories, setMasterCategories] = useState([]);
@@ -187,8 +189,74 @@ export default function CreateServicePage() {
   );
 
   // ── Submit: POST (create) or PUT (edit) ──────────────────────────────────
+  const submitService = async (confirmDuplicate = false) => {
+    const deliverables = deliverablesText
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    setIsSubmitting(true);
+
+    const payload = {
+      name: name.trim(),
+      category,
+      icon: selectedIcon,
+      shortDesc,
+      longDesc,
+      highlights,
+      deliverables,
+      promise: promiseText,
+      brochureUrl: brochureUrl.trim(),
+      deliverySteps,
+      serviceStandards,
+      confirmDuplicate,
+    };
+
+    try {
+      const res = editId
+        ? await fetch("/api/services", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: editId, ...payload }),
+          })
+        : await fetch("/api/services", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+      const data = await res.json();
+
+      if (res.status === 409 && data?.duplicate) {
+        setDuplicateWarning({
+          enteredName: name.trim(),
+          existing: data.existing || null,
+          duplicateCount: data.count || 1,
+        });
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to save service.");
+      }
+
+      setDuplicateWarning(null);
+      toast.success(
+        editId ? "Service updated successfully!" : "New service created and published!"
+      );
+
+      setTimeout(() => {
+        router.push("/admin/services");
+      }, 600);
+    } catch (err) {
+      toast.error(err.message || "Failed to save service.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    if (e?.preventDefault) e.preventDefault();
 
     if (!name.trim()) {
       toast.error("Please enter a Service Name.");
@@ -278,55 +346,7 @@ export default function CreateServicePage() {
       }
     }
 
-    setIsSubmitting(true);
-
-    const payload = {
-      name: name.trim(),
-      category,
-      icon: selectedIcon,
-      shortDesc,
-      longDesc,
-      highlights,
-      deliverables,
-      promise: promiseText,
-      brochureUrl: brochureUrl.trim(),
-      deliverySteps,
-      serviceStandards,
-    };
-
-    try {
-      let res;
-      if (editId) {
-        res = await fetch("/api/services", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: editId, ...payload }),
-        });
-      } else {
-        res = await fetch("/api/services", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-      }
-
-      if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.error || "Failed to save service.");
-      }
-
-      toast.success(
-        editId ? "Service updated successfully!" : "New service created and published!"
-      );
-
-      setTimeout(() => {
-        router.push("/admin/services");
-      }, 600);
-    } catch (err) {
-      toast.error(err.message || "Failed to save service.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    await submitService(false);
   };
 
   if (!isAllowed) {
@@ -1018,6 +1038,19 @@ export default function CreateServicePage() {
           </div>
         </div>
       )}
+
+      {/* Duplicate Name Warning Modal */}
+      <DuplicateNameModal
+        isOpen={Boolean(duplicateWarning)}
+        entityLabel="Service"
+        enteredName={duplicateWarning?.enteredName || ""}
+        existing={duplicateWarning?.existing || null}
+        duplicateCount={duplicateWarning?.duplicateCount || 1}
+        isEdit={Boolean(editId)}
+        isSubmitting={isSubmitting}
+        onCancel={() => setDuplicateWarning(null)}
+        onConfirm={() => submitService(true)}
+      />
     </div>
   );
 }

@@ -2,15 +2,26 @@ import { NextResponse } from "next/server";
 import clientPromise from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
 import { getPerformedBy } from "@/lib/permissions";
+import { buildSlugWithId } from "@/lib/utils";
+import { findDocumentBySlugOrId, findDuplicateByName } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-function generateSlug(title) {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
+function formatProjectRecord(p) {
+  if (!p) return null;
+  const idStr = p._id.toString();
+  const titleText = p.title || p.name || "";
+  const resolvedSlug =
+    p.slug && p.slug.endsWith(`-${idStr}`)
+      ? p.slug
+      : buildSlugWithId(titleText, idStr, "project");
+
+  return {
+    ...p,
+    _id: idStr,
+    id: idStr,
+    slug: resolvedSlug,
+  };
 }
 
 const DEFAULT_HIGHLIGHTS = [
@@ -63,21 +74,25 @@ export async function GET(request) {
       if (seedParam === "true") {
         await db.collection("projects").deleteMany({});
       }
-      const initialDocs = DEFAULT_PROJECTS.map((proj, idx) => ({
-        title: proj.title,
-        name: proj.title,
-        slug: generateSlug(proj.title),
-        category: proj.category,
-        imageUrl: proj.imageUrl,
-        shortDesc: proj.shortDesc,
-        longDesc: proj.shortDesc + " " + DEFAULT_VALUE_DELIVERED,
-        highlights: DEFAULT_HIGHLIGHTS,
-        deliverables: DEFAULT_DELIVERABLES,
-        valueDelivered: DEFAULT_VALUE_DELIVERED,
-        archived: false,
-        order: idx + 1,
-        createdAt: new Date().toISOString(),
-      }));
+      const initialDocs = DEFAULT_PROJECTS.map((proj, idx) => {
+        const newId = new ObjectId();
+        return {
+          _id: newId,
+          title: proj.title,
+          name: proj.title,
+          slug: buildSlugWithId(proj.title, newId.toString(), "project"),
+          category: proj.category,
+          imageUrl: proj.imageUrl,
+          shortDesc: proj.shortDesc,
+          longDesc: proj.shortDesc + " " + DEFAULT_VALUE_DELIVERED,
+          highlights: DEFAULT_HIGHLIGHTS,
+          deliverables: DEFAULT_DELIVERABLES,
+          valueDelivered: DEFAULT_VALUE_DELIVERED,
+          archived: false,
+          order: idx + 1,
+          createdAt: new Date().toISOString(),
+        };
+      });
       await db.collection("projects").insertMany(initialDocs);
     }
 
@@ -85,14 +100,14 @@ export async function GET(request) {
     if (idParam) {
       const project = await db.collection("projects").findOne({ _id: new ObjectId(idParam) });
       if (!project) return NextResponse.json({ error: "Project not found." }, { status: 404 });
-      return NextResponse.json({ ...project, _id: project._id.toString(), id: project._id.toString() });
+      return NextResponse.json(formatProjectRecord(project));
     }
 
-    // Single by slug (inner page)
+    // Single by slug (inner page - supports slug-id, legacy slug, and base-slug prefix)
     if (slugParam) {
-      const project = await db.collection("projects").findOne({ slug: slugParam, archived: false });
+      const project = await findDocumentBySlugOrId(db, "projects", slugParam, { requireActive: true });
       if (!project) return NextResponse.json({ error: "Project not found." }, { status: 404 });
-      return NextResponse.json({ ...project, _id: project._id.toString(), id: project._id.toString() });
+      return NextResponse.json(formatProjectRecord(project));
     }
 
     // Build query
@@ -104,9 +119,7 @@ export async function GET(request) {
       .sort({ order: 1 })
       .toArray();
 
-    return NextResponse.json(
-      projects.map((p) => ({ ...p, _id: p._id.toString(), id: p._id.toString() }))
-    );
+    return NextResponse.json(projects.map(formatProjectRecord));
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -116,22 +129,49 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { title, category, imageUrl, shortDesc, longDesc, highlights, deliverables, valueDelivered } = body;
+    const {
+      title,
+      category,
+      imageUrl,
+      shortDesc,
+      longDesc,
+      highlights,
+      deliverables,
+      valueDelivered,
+      confirmDuplicate = false,
+    } = body;
 
     if (!title?.trim()) {
       return NextResponse.json({ error: "Project Title is required." }, { status: 400 });
     }
 
+    const trimmedTitle = title.trim();
     const client = await clientPromise;
     const db = client.db("pmv_maritime");
 
+    if (!confirmDuplicate) {
+      const duplicateInfo = await findDuplicateByName(db, "projects", ["title", "name"], trimmedTitle);
+      if (duplicateInfo) {
+        return NextResponse.json(
+          {
+            duplicate: true,
+            error: `A project titled "${duplicateInfo.existing.name}" already exists.`,
+            ...duplicateInfo,
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     const lastProject = await db.collection("projects").findOne({}, { sort: { order: -1 } });
     const nextOrder = (lastProject?.order || 0) + 1;
+    const newId = new ObjectId();
 
     const newProject = {
-      title: title.trim(),
-      name: title.trim(), // alias for compatibility
-      slug: generateSlug(title),
+      _id: newId,
+      title: trimmedTitle,
+      name: trimmedTitle, // alias for compatibility
+      slug: buildSlugWithId(trimmedTitle, newId.toString(), "project"),
       category: category || "Port Operations",
       imageUrl: imageUrl || "",
       shortDesc: shortDesc || "",
@@ -160,7 +200,7 @@ export async function POST(request) {
     return NextResponse.json({
       success: true,
       insertedId: result.insertedId.toString(),
-      data: { ...newProject, _id: result.insertedId.toString(), id: result.insertedId.toString() },
+      data: formatProjectRecord(newProject),
       message: "Project created successfully.",
     });
   } catch (error) {
@@ -172,19 +212,45 @@ export async function POST(request) {
 export async function PUT(request) {
   try {
     const body = await request.json();
-    const { id, title, category, imageUrl, shortDesc, longDesc, highlights, deliverables, valueDelivered } = body;
+    const {
+      id,
+      title,
+      category,
+      imageUrl,
+      shortDesc,
+      longDesc,
+      highlights,
+      deliverables,
+      valueDelivered,
+      confirmDuplicate = false,
+    } = body;
 
     if (!id || !title?.trim()) {
       return NextResponse.json({ error: "ID and Title are required." }, { status: 400 });
     }
 
+    const trimmedTitle = title.trim();
     const client = await clientPromise;
     const db = client.db("pmv_maritime");
 
+    if (!confirmDuplicate) {
+      const duplicateInfo = await findDuplicateByName(db, "projects", ["title", "name"], trimmedTitle, id);
+      if (duplicateInfo) {
+        return NextResponse.json(
+          {
+            duplicate: true,
+            error: `Another project titled "${duplicateInfo.existing.name}" already exists.`,
+            ...duplicateInfo,
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     const updateData = {
-      title: title.trim(),
-      name: title.trim(),
-      slug: generateSlug(title),
+      title: trimmedTitle,
+      name: trimmedTitle,
+      slug: buildSlugWithId(trimmedTitle, id, "project"),
       category: category || "Port Operations",
       imageUrl: imageUrl || "",
       shortDesc: shortDesc || "",

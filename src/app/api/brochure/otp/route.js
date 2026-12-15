@@ -4,6 +4,7 @@ import { generateNumericOTP, hashOTP, verifyPassword } from "@/lib/authCrypto";
 import { getTransporter } from "@/lib/nodemailer";
 import { generateBrochureOtpEmailHTML } from "@/lib/emailTemplate";
 import { getDirectDownloadUrl } from "@/lib/utils";
+import { findDocumentBySlugOrId } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -256,7 +257,7 @@ export async function POST(request) {
       });
 
       // Fetch the service's brochureUrl from MongoDB
-      const service = await db.collection("services").findOne({ slug: otpRecord.serviceSlug });
+      const service = await findDocumentBySlugOrId(db, "services", otpRecord.serviceSlug, { requireActive: false });
       const rawBrochureUrl = (service?.brochureUrl || "").trim() || "/docs/services.pdf";
       const downloadUrl = getDirectDownloadUrl(rawBrochureUrl);
 

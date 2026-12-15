@@ -3,23 +3,24 @@ import clientPromise from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
 import { getPerformedBy } from "@/lib/permissions";
 import { DEFAULT_DELIVERY_STEPS, DEFAULT_SERVICE_STANDARDS } from "@/lib/maritimeIcons";
+import { buildSlugWithId } from "@/lib/utils";
+import { findDocumentBySlugOrId, findDuplicateByName } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-function generateSlug(name) {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
-}
-
 function formatServiceRecord(s) {
   if (!s) return null;
+  const idStr = s._id.toString();
+  const resolvedSlug =
+    s.slug && s.slug.endsWith(`-${idStr}`)
+      ? s.slug
+      : buildSlugWithId(s.name, idStr, "service");
+
   return {
     ...s,
-    _id: s._id.toString(),
-    id: s._id.toString(),
+    _id: idStr,
+    id: idStr,
+    slug: resolvedSlug,
     deliverySteps:
       Array.isArray(s.deliverySteps) && s.deliverySteps.length > 0
         ? s.deliverySteps
@@ -49,9 +50,9 @@ export async function GET(request) {
       return NextResponse.json(formatServiceRecord(service));
     }
 
-    // Single by slug (inner page)
+    // Single by slug (inner page - supports slug-id, legacy slug, and base-slug prefix)
     if (slugParam) {
-      const service = await db.collection("services").findOne({ slug: slugParam, archived: false });
+      const service = await findDocumentBySlugOrId(db, "services", slugParam, { requireActive: true });
       if (!service) return NextResponse.json({ error: "Service not found." }, { status: 404 });
       return NextResponse.json(formatServiceRecord(service));
     }
@@ -87,21 +88,39 @@ export async function POST(request) {
       brochureUrl,
       deliverySteps,
       serviceStandards,
+      confirmDuplicate = false,
     } = body;
 
     if (!name?.trim()) {
       return NextResponse.json({ error: "Service Name is required." }, { status: 400 });
     }
 
+    const trimmedName = name.trim();
     const client = await clientPromise;
     const db = client.db("pmv_maritime");
 
+    if (!confirmDuplicate) {
+      const duplicateInfo = await findDuplicateByName(db, "services", ["name"], trimmedName);
+      if (duplicateInfo) {
+        return NextResponse.json(
+          {
+            duplicate: true,
+            error: `A service named "${duplicateInfo.existing.name}" already exists.`,
+            ...duplicateInfo,
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     const lastService = await db.collection("services").findOne({}, { sort: { order: -1 } });
     const nextOrder = (lastService?.order || 0) + 1;
+    const newId = new ObjectId();
 
     const newService = {
-      name: name.trim(),
-      slug: generateSlug(name),
+      _id: newId,
+      name: trimmedName,
+      slug: buildSlugWithId(trimmedName, newId.toString(), "service"),
       category: category || "Maritime Consultancy",
       icon: icon || "MdOutlineAnchor",
       shortDesc: shortDesc || "",
@@ -164,18 +183,34 @@ export async function PUT(request) {
       brochureUrl,
       deliverySteps,
       serviceStandards,
+      confirmDuplicate = false,
     } = body;
 
     if (!id || !name?.trim()) {
       return NextResponse.json({ error: "ID and Name are required." }, { status: 400 });
     }
 
+    const trimmedName = name.trim();
     const client = await clientPromise;
     const db = client.db("pmv_maritime");
 
+    if (!confirmDuplicate) {
+      const duplicateInfo = await findDuplicateByName(db, "services", ["name"], trimmedName, id);
+      if (duplicateInfo) {
+        return NextResponse.json(
+          {
+            duplicate: true,
+            error: `Another service named "${duplicateInfo.existing.name}" already exists.`,
+            ...duplicateInfo,
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     const updateData = {
-      name: name.trim(),
-      slug: generateSlug(name),
+      name: trimmedName,
+      slug: buildSlugWithId(trimmedName, id, "service"),
       category: category || "Maritime Consultancy",
       icon: icon || "MdOutlineAnchor",
       shortDesc: shortDesc || "",

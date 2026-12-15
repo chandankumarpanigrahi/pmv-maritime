@@ -22,6 +22,7 @@ import {
 
 import { renderIconById } from "@/lib/maritimeIcons";
 import { hasPermission } from "@/lib/permissions";
+import { buildSlugWithId } from "@/lib/utils";
 import defaultProjectImage from "../../../../public/assets/images/about-image-1.jpg";
 
 export default function AdminProjectsPage() {
@@ -232,11 +233,7 @@ export default function AdminProjectsPage() {
       className: "w-[190px]",
       cell: (row) => {
         const titleText = row.title || row.name || "";
-        const slug = row.slug || titleText
-          .toLowerCase()
-          .replace(/[^a-z0-9\s-]/g, "")
-          .trim()
-          .replace(/\s+/g, "-");
+        const slug = row.slug || buildSlugWithId(titleText, row._id || row.id, "project");
 
         return (
           <div className="flex items-center gap-1.5 justify-start">

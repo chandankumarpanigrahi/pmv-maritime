@@ -6,6 +6,45 @@ export function cn(...inputs) {
 }
 
 /**
+ * Generates a URL-safe base slug from a name or title.
+ */
+export function generateBaseSlug(text, fallback = "item") {
+  const base = String(text || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  return base || fallback;
+}
+
+/**
+ * Builds a unique slug that embeds the MongoDB document ID at the end:
+ * e.g. "crew-management-67a1b2c3d4e5f6a7b8c9d0e1".
+ */
+export function buildSlugWithId(text, id, fallback = "item") {
+  const base = generateBaseSlug(text, fallback);
+  return id ? `${base}-${String(id)}` : base;
+}
+
+/**
+ * Extracts a trailing 24-character hex MongoDB ObjectId from a slug, if present.
+ */
+export function extractIdFromSlug(slug) {
+  if (!slug || typeof slug !== "string") return null;
+  const match = slug.trim().match(/^(?:.+-)?([a-f0-9]{24})$/i);
+  return match ? match[1] : null;
+}
+
+/**
+ * Escapes special RegExp characters for safe literal matching.
+ */
+export function escapeRegex(str) {
+  return String(str || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
  * Converts various Google Drive / Docs / Sheets sharing links
  * into direct download links so files download immediately instead
  * of opening the web preview viewer.

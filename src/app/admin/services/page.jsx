@@ -22,6 +22,7 @@ import {
 } from "react-icons/lu";
 
 import { renderIconById } from "@/lib/maritimeIcons";
+import { buildSlugWithId } from "@/lib/utils";
 
 export default function AdminServicesPage() {
   const [services, setServices] = useState([]);
@@ -207,11 +208,7 @@ export default function AdminServicesPage() {
       accessor: "actions",
       className: "w-[190px]",
       cell: (row) => {
-        const slug = row.slug || row.name
-          .toLowerCase()
-          .replace(/[^a-z0-9\s-]/g, "")
-          .trim()
-          .replace(/\s+/g, "-");
+        const slug = row.slug || buildSlugWithId(row.name, row._id || row.id, "service");
 
         return (
           <div className="flex items-center gap-1.5 justify-start">
