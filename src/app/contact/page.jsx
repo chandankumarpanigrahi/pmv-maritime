@@ -67,7 +67,7 @@ const offices = [
   {
     city: "Bhubaneswar",
     country: "INDIA",
-    address: "75/2 SAI VIHAR , Lords valley, Bharatpur, Bhubaneswar, Odisha, India 751003",
+    address: "75/2 Sai Vihar, Lords Valley, Bharatpur, Bhubaneswar, Odisha, India 751003",
     phone: "+91 674 254 3000",
     email: "info@pmvmaritime.com",
     image: bbsr,

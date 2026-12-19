@@ -272,11 +272,11 @@ const teamMembers = [
     },
   },
   {
-    name: "Anjolaoluwa Odukoya",
+    name: "Odukoya Anjolaoluwa David",
     role: "Human Resources & Organisational Development",
     image: newMember7,
     description:
-      "Anjolaoluwa Odukoya is a Human Resources professional with expertise in HR management, talent acquisition, employee relations and organisational development. A graduate of Industrial Relations and Human Resources Management from Covenant University, Anjolaoluwa brings a people-focused approach to developing HR strategies, strengthening employee engagement and supporting workforce effectiveness and organisational growth.",
+      "Anjolaoluwa David Odukoya is a chartered Human Resources professional with qualifications from the Chartered Institute of Personnel Management of Nigeria (CIPM) and the Chartered Institute of Human Resource Management (CIHRM). A graduate of Industrial Relations and Human Resource Management from Covenant University, he brings a multidisciplinary approach to human capital management, organisational development and business operations.\n\nHis professional expertise spans talent management, employee relations, strategic workforce planning, HR governance and performance management. He combines analytical insight, digital innovation and people-centred strategies to enhance organisational effectiveness, workforce productivity and sustainable business growth.\n\nWith a strong commitment to professional excellence, he is passionate about developing human capital, strengthening organisational capabilities and fostering a culture of accountability, innovation and continuous improvement within the maritime sector.",
     expertise: [
       "Human Resources Management",
       "Talent Acquisition & Recruitment",
@@ -700,9 +700,18 @@ export default function About() {
                       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                       Profile
                     </h4>
-                    <p className="text-sm md:text-[14px] text-gray-600 leading-relaxed font-medium text-justify">
-                      {selectedMember.description}
-                    </p>
+                    <div className="space-y-2">
+                      {selectedMember.description
+                        .split(/\n\s*\n/)
+                        .map((paragraph, idx) => (
+                          <p
+                            key={idx}
+                            className="text-sm md:text-[14px] text-gray-600 leading-relaxed font-medium text-justify whitespace-pre-line"
+                          >
+                            {paragraph}
+                          </p>
+                        ))}
+                    </div>
                   </div>
 
                   {/* Key Areas of Expertise */}

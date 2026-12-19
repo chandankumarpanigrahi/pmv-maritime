@@ -9,16 +9,16 @@
   display: flex;
   flex-shrink: 0;
   width: max-content;
-  padding-top: 2rem;
-  padding-bottom: 2rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
 }
 
 .marqueeTrack.scrollRightToLeft {
-  animation: scroll-rl 40s linear infinite;
+  animation: scroll-rl 60s linear infinite;
 }
 
 .marqueeTrack.scrollLeftToRight {
-  animation: scroll-lr 40s linear infinite;
+  animation: scroll-lr 60s linear infinite;
 }
 
 .marqueeTrack:hover {
@@ -27,8 +27,8 @@
 
 .marqueeItem {
   flex-shrink: 0;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -36,8 +36,13 @@
 
 @media (min-width: 768px) {
   .marqueeItem {
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  .marqueeTrack {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
   }
 }
 
