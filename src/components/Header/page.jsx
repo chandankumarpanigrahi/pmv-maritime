@@ -14,6 +14,7 @@ import { FiHome, FiInfo, FiCpu, FiLayers, FiPhone, FiBriefcase, FiImage, FiFileT
 import logoLight from "../../../public/assets/images/logo-light.png"
 import logoDark from "../../../public/assets/images/logo.png"
 import CtaHeader from "../Cta Header/page";
+import SnowCap from "@/components/christmas/SnowCap";
 
 const maritimeServices = [
   {
@@ -197,11 +198,12 @@ export default function Header({ transparent = false }) {
             <div className="flex flex-row items-center gap-3">
               <Link
                 href="/contact"
-                className={`uppercase px-4 py-1.5 font-bold transition-all duration-300 border ${isTransparentMode
+                className={`relative uppercase px-4 py-1.5 font-bold transition-all duration-300 border ${isTransparentMode
                   ? "text-white border-white/60 hover:bg-white/10"
                   : "text-sky-700 border-sky-700/60 hover:bg-sky-700/10"
                   }`}
               >
+                <SnowCap variant="small" className="absolute -top-2 left-1 w-14 h-4 z-10" />
                 <LetterSwapPingPong
                   label="Contact Us"
                   reverse={false}
@@ -254,7 +256,8 @@ export default function Header({ transparent = false }) {
           } ${scrolled ? "top-[111px]" : ""}`
         }
       >
-        <div className="container max-w-7xl mx-auto grid grid-cols-3 border-b shadow-2xl border-white/15 backdrop-blur-xl bg-slate-950/90">
+        <div className="container max-w-7xl mx-auto relative grid grid-cols-3 border-b shadow-2xl border-white/15 backdrop-blur-xl bg-slate-950/90">
+          <SnowCap variant="wide" className="absolute top-0 left-8 w-56 h-6 z-20" />
           {/* Column 1: Services Directory */}
           <div className="flex flex-col border-r border-white/10">
             <h3 className="font-oswald bg-[#ffffff09] px-6 py-4 text-rose-500 text-lg uppercase tracking-wider font-semibold border-b border-white/10">

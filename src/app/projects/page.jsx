@@ -13,6 +13,9 @@ import bannerBg from "../../../public/assets/images/map-bg.png";
 import defaultImage from "../../../public/assets/images/about-image-1.jpg";
 import SubBanner from "@/components/Sub Banner/page";
 import { buildSlugWithId } from "@/lib/utils";
+import SnowCap from "@/components/christmas/SnowCap";
+
+const CARD_SNOW_VARIANTS = ["left", "medium", "right"];
 
 export default function Projects() {
   const [projects, setProjects] = useState([]);
@@ -150,6 +153,10 @@ export default function Projects() {
                       key={project._id || idx}
                       className="flex flex-col bg-white overflow-hidden relative group/card cursor-pointer"
                     >
+                      <SnowCap
+                        variant={CARD_SNOW_VARIANTS[idx % CARD_SNOW_VARIANTS.length]}
+                        className="absolute -top-2 right-3 w-28 h-6 z-20"
+                      />
                       <div className="absolute z-10 top-2 left-2 bg-primary text-white px-2 py-0.5 text-xs font-bold uppercase tracking-wider">
                         {project.category || "General"}
                       </div>

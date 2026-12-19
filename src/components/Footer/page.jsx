@@ -19,6 +19,8 @@ import dgshipping from "../../../public/assets/images/dgshipping.png";
 import imarest from "../../../public/assets/images/imarest.png";
 import Copyright from "../Copyright/page";
 import footerBg from "../../../public/assets/images/footer-bg.png";
+import SnowCap from "@/components/christmas/SnowCap";
+import { MiniChristmasTree } from "@/components/christmas/ChristmasDecorations";
 
 export default function Footer() {
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -76,6 +78,8 @@ export default function Footer() {
 
       {/* Top Footer: Main Columns */}
       <div className="container relative max-w-7xl mx-auto pt-12 px-4 md:px-8 pb-6 border border-gray-200">
+        <SnowCap variant="wide" className="absolute -top-2.5 left-4 md:left-8 w-52 md:w-72 h-8 z-20" />
+        <SnowCap variant="right" className="absolute -top-2.5 right-4 md:right-8 w-28 md:w-40 h-8 z-20" />
         <div className="absolute inset-0 z-1 overflow-hidden">
           <Image
             src={footerBg}
@@ -96,6 +100,7 @@ export default function Footer() {
                     <span className="text-secondary">PMV</span> Maritime <br /><span className="text-secondary">Solutions</span><span className="text-primary">.</span>
                   </h3>
                 </div>
+                {/* <MiniChristmasTree className="w-10 h-12 ml-auto shrink-0" /> */}
               </div>
               <p className="text-secondary-dark font-medium text-[16px] leading-tight mt-6 max-w-sm">
                 Engineering maritime excellence through innovation, expertise, and commitment.

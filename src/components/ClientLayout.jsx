@@ -9,8 +9,16 @@ import SmoothScroll from "@/components/SmoothScroll";
 import { Toaster } from "react-hot-toast";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import DraggableTimerBadge from "@/components/DraggableTimerBadge";
+import { ChristmasProvider } from "@/components/christmas/ChristmasContext";
+import SnowfallOverlay from "@/components/christmas/SnowfallOverlay";
+import { MiniSantaSleigh, ChristmasCorner } from "@/components/christmas/ChristmasDecorations";
 
-export default function ClientLayout({ children, maintenanceMode, showLoader }) {
+export default function ClientLayout({
+  children,
+  maintenanceMode,
+  showLoader,
+  christmasMode = false,
+}) {
   const [liveMaintenanceMode, setLiveMaintenanceMode] = useState(maintenanceMode);
   const [showMaintenance, setShowMaintenance] = useState(Boolean(maintenanceMode));
   const [timeLeft, setTimeLeft] = useState("");
@@ -141,9 +149,10 @@ export default function ClientLayout({ children, maintenanceMode, showLoader }) 
   const hasBypass = liveMaintenanceMode && !showMaintenance && timeLeft;
 
   const isAdmin = pathname?.startsWith("/admin");
+  const isChristmasActive = Boolean(christmasMode) && !isAdmin;
 
   return (
-    <>
+    <ChristmasProvider enabled={isChristmasActive}>
       <ServiceWorkerRegister />
       <Toaster position="top-right" containerStyle={{ zIndex: 9999999 }} />
       {/* {!isAdmin && <SmoothScroll />} */}
@@ -156,6 +165,9 @@ export default function ClientLayout({ children, maintenanceMode, showLoader }) 
         <Maintenance />
       ) : (
         <>
+          <SnowfallOverlay />
+          {/* <MiniSantaSleigh /> */}
+          {/* <ChristmasCorner /> */}
           {hasBypass && !isAdmin && (
             <DraggableTimerBadge timeLeft={timeLeft} onLogout={handleLogout} />
           )}
@@ -164,6 +176,6 @@ export default function ClientLayout({ children, maintenanceMode, showLoader }) 
           {!isAdmin && <Footer />}
         </>
       )}
-    </>
+    </ChristmasProvider>
   );
 }

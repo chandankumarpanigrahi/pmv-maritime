@@ -13,6 +13,9 @@ import { LuShip, LuGlobe, LuUsers, LuAward } from "react-icons/lu";
 import bannerBg from "../../../public/assets/images/map-bg.png";
 import defaultImage from "../../../public/assets/images/about-image-1.jpg";
 import { buildSlugWithId } from "@/lib/utils";
+import SnowCap from "@/components/christmas/SnowCap";
+
+const CARD_SNOW_VARIANTS = ["left", "medium", "right"];
 
 export default function ProjectsSection() {
   const [projects, setProjects] = useState([]);
@@ -206,8 +209,12 @@ export default function ProjectsSection() {
                   <Link
                     key={project._id || idx}
                     href={`/projects/${projectSlug}`}
-                    className="flex flex-col bg-white overflow-hidden group/card cursor-pointer"
+                    className="relative flex flex-col bg-white overflow-hidden group/card cursor-pointer"
                   >
+                    <SnowCap
+                      variant={CARD_SNOW_VARIANTS[idx % CARD_SNOW_VARIANTS.length]}
+                      className="absolute -top-2 right-3 w-28 h-6 z-20"
+                    />
                     {/* Image container */}
                     <div className="relative h-[220px] w-full overflow-hidden flex-shrink-0 bg-slate-100">
                       {typeof imgSrc === "string" ? (

@@ -8,12 +8,16 @@ import radarNob from "../../../public/assets/svg/radar-nob.svg"
 // Images
 import BannerImage from "../../../public/assets/images/banner-ship.png"
 import LightTriangle from "../../../public/assets/images/banner-triangle-light.png"
-import DarkTriangle from "../../../public/assets/images/banner-triangle-dark.png"
+import darkTriangle from "../../../public/assets/images/banner-triangle-dark.png";
+import SnowCap from "@/components/christmas/SnowCap";
 
 export default function SubBanner({ Heading, breadcrumbItems, ...breadcrumbProps }) {
   return (
     <div className="container max-w-7xl mx-auto mt-[50px] sm:mt-[100px]">
       <div className="w-full min-h-[260px] md:h-[300px] bg-primary relative">
+        <SnowCap variant="left" className="absolute -top-2.5 left-3 w-32 md:w-44 h-8 z-20" />
+        <SnowCap variant="wide" className="hidden sm:block absolute -top-2.5 left-1/3 w-56 md:w-72 h-8 z-20" />
+        <SnowCap variant="right" className="absolute -top-2.5 right-3 w-28 md:w-40 h-8 z-20" />
         <div className={`${styles.bachgroundAnchor} absolute inset-0 opacity-6`}></div>
         <div className={`flex flex-col min-h-[260px] md:min-h-none h-full justify-between`}>
           <div className="flex flex-col relative z-5 h-auto p-10 pt-4 my-auto justify-center">
@@ -31,7 +35,7 @@ export default function SubBanner({ Heading, breadcrumbItems, ...breadcrumbProps
           <Breadcrumb items={breadcrumbItems} {...breadcrumbProps} />
           <Image src={BannerImage} alt="Ship Sub Banner Image" fill className="hidden md:flex object-contain object-right relative z-4" />
           <Image src={LightTriangle} alt="Ship Sub Banner Image" fill className="hidden md:flex object-contain object-right relative z-1" />
-          <Image src={DarkTriangle} alt="Ship Sub Banner Image" fill className="hidden md:flex object-contain object-right relative z-3" />
+          <Image src={darkTriangle} alt="Ship Sub Banner Image" fill className="hidden md:flex object-contain object-right relative z-3" />
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ import SubHeading from "@/design/sub-heading/page";
 import Link from "next/link";
 import { LuPhone, LuMail, LuMapPin, LuUsers, LuShieldCheck } from "react-icons/lu";
 import { FaArrowRight } from "react-icons/fa";
+import SnowCap from "@/components/christmas/SnowCap";
 
 export default function ContactUs(props) {
   const [formData, setFormData] = useState({
@@ -56,7 +57,9 @@ export default function ContactUs(props) {
 
   return (
     <div className="container max-w-7xl mx-auto">
-      <div className="w-full flex flex-col md:flex-row items-stretch border border-t-0 border-gray-200 bg-white shadow-xs overflow-hidden">
+      <div className="relative w-full flex flex-col md:flex-row items-stretch border border-t-0 border-gray-200 bg-white shadow-xs overflow-hidden">
+        <SnowCap variant="wide" className="absolute -top-2 left-6 w-48 md:w-64 h-7 z-20" />
+        <SnowCap variant="right" className="absolute -top-2 right-6 w-28 md:w-36 h-7 z-20" />
 
         {/* Left Column: Contact Details */}
         <div className="w-full md:w-1/2 p-6 md:p-10 lg:p-12 flex flex-col justify-between bg-white">

@@ -12,6 +12,9 @@ import { PRESET_ICONS } from "@/lib/maritimeIcons";
 
 import bannerBg from "../../../public/assets/images/map-bg.png";
 import SubBanner from "@/components/Sub Banner/page";
+import SnowCap from "@/components/christmas/SnowCap";
+
+const CARD_SNOW_VARIANTS = ["left", "medium", "right", "small"];
 
 function getIconComponent(iconId) {
   const match = PRESET_ICONS.find((i) => i.id === iconId);
@@ -128,8 +131,12 @@ export default function Services() {
             return (
               <div
                 key={service._id || index}
-                className="flex flex-col border-r border-b border-gray-200 p-4 md:p-6 min-h-none md:min-h-[290px] bg-white hover:bg-primary group/card transition-all duration-300"
+                className="relative flex flex-col border-r border-b border-gray-200 p-4 md:p-6 min-h-none md:min-h-[290px] bg-white hover:bg-primary group/card transition-all duration-300"
               >
+                <SnowCap
+                  variant={CARD_SNOW_VARIANTS[index % CARD_SNOW_VARIANTS.length]}
+                  className="absolute -top-3 right-3 w-24 h-6 z-10"
+                />
                 <div className="bg-primary/5 h-10 w-10 md:h-14 md:w-14 flex justify-center items-center mb-2 md:mb-6 group-hover/card:bg-blue-50 transition-all duration-300">
                   <IconComponent className="text-2xl md:text-3xl text-primary group-hover/card:text-secondary-dark transition-all duration-300" />
                 </div>

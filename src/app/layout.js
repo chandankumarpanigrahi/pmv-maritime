@@ -6,6 +6,7 @@ import { getMaintenanceStatus, checkMaintenanceBypass } from "@/lib/maintenance"
 import { cookies } from "next/headers";
 
 export const SHOW_LOADER = false;
+export const CHRISTMAS_MODE = false;
 
 const nunitoSans = Nunito_Sans({
   variable: "--font-nunito-sans",
@@ -166,7 +167,11 @@ export default async function RootLayout({ children }) {
             gtag('config', 'G-W8T8S6RFGY');
           `}
         </Script>
-        <ClientLayout maintenanceMode={maintenanceMode} showLoader={SHOW_LOADER}>
+        <ClientLayout
+          maintenanceMode={maintenanceMode}
+          showLoader={SHOW_LOADER}
+          christmasMode={CHRISTMAS_MODE}
+        >
           {children}
         </ClientLayout>
       </body>

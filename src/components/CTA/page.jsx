@@ -5,10 +5,13 @@ import { FaArrowRight } from "react-icons/fa";
 import { TbPhone } from "react-icons/tb";
 import ctaBg from "../../../public/assets/images/cta-bg.png";
 import mapBg from "../../../public/assets/images/map-bg-light.png";
+import SnowCap from "@/components/christmas/SnowCap";
 
 export default function CTA() {
   return (
-    <div className="w-full container max-w-7xl mx-auto relative bg-sky-950 text-white overflow-hidden py-12 md:py-16 flex items-center">
+    <div className="w-full container max-w-7xl mx-auto relative bg-sky-950 text-white  py-12 md:py-16 flex items-center">
+      <SnowCap variant="wide" className="absolute -top-3 left-4 md:left-10 w-52 md:w-72 h-8 z-20" />
+      <SnowCap variant="right" className="absolute -top-3 right-4 md:right-10 w-28 md:w-40 h-8 z-20" />
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
         <Image
